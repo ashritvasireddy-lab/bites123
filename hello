@@ -1,0 +1,178 @@
+import flet as ft
+import random
+
+def main(page: ft.Page):
+
+    page.title = "Calculator + Game"
+    page.window_width = 420
+    page.window_height = 650
+    page.bgcolor = "#121212"
+
+
+    content_area = ft.Column(
+        alignment=ft.MainAxisAlignment.CENTER,
+        horizontal_alignment=ft.CrossAxisAlignment.CENTER
+    )
+
+
+    calc_result = ft.Text("0", size=30, color="white")
+
+    def calc_click(e):
+        btn = e.control.content.value
+
+        if btn == "C":
+            calc_result.value = "0"
+
+        elif btn == "=":
+            try:
+                calc_result.value = str(eval(calc_result.value))
+            except:
+                calc_result.value = "Error"
+
+        else:
+            if calc_result.value in ["0", "Error"]:
+                calc_result.value = btn
+            else:
+                calc_result.value += btn
+
+        page.update()
+
+    def calc_btn(t):
+        return ft.ElevatedButton(
+            content=ft.Text(t),
+            width=60,
+            height=60,
+            on_click=calc_click
+        )
+
+    def calc_row(items):
+        return ft.Row(
+            controls=[calc_btn(i) for i in items],
+            alignment=ft.MainAxisAlignment.CENTER
+        )
+
+    calc_ui = ft.Container(
+        width=320,
+        height=450,
+        bgcolor="#1f1f1f",
+        border_radius=20,
+        padding=20,
+        alignment=ft.alignment.Alignment(0, 0),  # center inside box
+        content=ft.Column(
+            alignment=ft.MainAxisAlignment.CENTER,
+            horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+            spacing=15,
+            controls=[
+
+                ft.Container(
+                    content=calc_result,
+                    bgcolor="#111111",
+                    padding=15,
+                    border_radius=10,
+                    width=280,
+                    height=70,
+                    alignment=ft.alignment.Alignment(0, 0)
+                ),
+
+                calc_row(["7", "8", "9", "/"]),
+                calc_row(["4", "5", "6", "*"]),
+                calc_row(["1", "2", "3", "-"]),
+                calc_row(["C", "0", "=", "+"]),
+            ]
+        )
+    )
+
+
+    game_text = ft.Text("Choose your weapon ⚔️", size=16, color="white")
+    outcome = ft.Text("", size=28, weight="bold")
+
+    def play(e):
+        user = e.control.data
+        options = ["Rock", "Paper", "Scissors"]
+        comp = random.choice(options)
+
+        emoji = {"Rock": "🪨", "Paper": "📄", "Scissors": "✂️"}
+
+        game_text.value = f"🤖 Computer: {emoji[comp]}"
+
+        if user == comp:
+            outcome.value = "🤝 Draw"
+            outcome.color = "yellow"
+
+        elif (user == "Rock" and comp == "Scissors") or \
+             (user == "Paper" and comp == "Rock") or \
+             (user == "Scissors" and comp == "Paper"):
+            outcome.value = "🎉 Win"
+            outcome.color = "green"
+
+        else:
+            outcome.value = "💀 Lose"
+            outcome.color = "red"
+
+        page.update()
+
+    game_ui = ft.Container(
+        width=320,
+        height=250,
+        bgcolor="#1f1f1f",
+        border_radius=20,
+        padding=20,
+        alignment=ft.alignment.Alignment(0, 0),
+        content=ft.Column(
+            alignment=ft.MainAxisAlignment.CENTER,
+            horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+            spacing=15,
+            controls=[
+
+                game_text,
+                outcome,
+
+                ft.Row(
+                    controls=[
+                        ft.ElevatedButton("🪨", data="Rock", on_click=play),
+                        ft.ElevatedButton("📄", data="Paper", on_click=play),
+                        ft.ElevatedButton("✂️", data="Scissors", on_click=play),
+                    ],
+                    alignment=ft.MainAxisAlignment.CENTER
+                )
+            ]
+        )
+    )
+
+
+    mode = "calc"
+
+    def switch(e):
+        nonlocal mode
+
+        if mode == "calc":
+            mode = "game"
+            content_area.controls = [game_ui]
+        else:
+            mode = "calc"
+            content_area.controls = [calc_ui]
+
+        page.update()
+
+    switch_btn = ft.ElevatedButton("🔄 Switch Mode", on_click=switch)
+
+
+    page.add(
+        ft.Container(
+            expand=True,
+            alignment=ft.alignment.Alignment(0, 0),  # CENTER SCREEN
+            content=ft.Column(
+                controls=[
+                    switch_btn,
+                    content_area
+                ],
+                alignment=ft.MainAxisAlignment.CENTER,
+                horizontal_alignment=ft.CrossAxisAlignment.CENTER
+            )
+        )
+    )
+
+    # start with calculator
+    content_area.controls = [calc_ui]
+
+ft.app(target=main, view=ft.AppView.WEB_BROWSER)
